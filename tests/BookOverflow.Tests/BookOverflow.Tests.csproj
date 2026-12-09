@@ -22,6 +22,12 @@
     <PackageReference Include="Confluent.SchemaRegistry" Version="2.16.0" />
     <PackageReference Include="Confluent.SchemaRegistry.Serdes.Avro" Version="2.16.0" />
     <PackageReference Include="WireMock.Net" Version="2.36.0" />
+    <PackageReference Include="Deployagram.Kafka" Version="0.1.0" />
+    <PackageReference Include="Deployagram.NUnit" Version="0.1.0" />
+    <PackageReference Include="Deployagram.LoggerClient" Version="0.1.0" />
+    <PackageReference Include="Deployagram.Core" Version="0.1.0" />
+    <PackageReference Include="Deployagram.ConfluentKafka" Version="0.1.0" />
+    <PackageReference Include="Deployagram.WireMock" Version="0.1.0" />
   </ItemGroup>
 
   <ItemGroup>

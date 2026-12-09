@@ -2,11 +2,15 @@ using Avro.Generic;
 using Confluent.Kafka;
 using Confluent.SchemaRegistry;
 using Confluent.SchemaRegistry.Serdes;
+using Deployagram.ConfluentKafka;
 using Microsoft.AspNetCore.Builder;
 
 namespace BookOverflow.Tests;
 
-/// <summary>Runs BookOverflow in-process on a free local port, for the tests to call over HTTP.</summary>
+/// <summary>
+/// Runs BookOverflow in-process on a free local port, for the tests to call over HTTP. Each published record is reported to the
+/// Collector after the broker acknowledges it.
+/// </summary>
 internal sealed class BookOverflowTestServer : IAsyncDisposable
 {
     private readonly WebApplication _app;
@@ -23,16 +27,17 @@ internal sealed class BookOverflowTestServer : IAsyncDisposable
 
     public static async Task<BookOverflowTestServer> StartAsync(Uri classicBooksUrl)
     {
-        var kafka = TestRun.Kafka;
+        var kafka = TestRun.Run.Kafka;
         var registry = new CachedSchemaRegistryClient(new SchemaRegistryConfig { Url = kafka.SchemaRegistryUrl });
         var producer = new ProducerBuilder<string, GenericRecord>(new ProducerConfig { BootstrapServers = kafka.BootstrapServers })
             .SetValueSerializer(new AvroSerializer<GenericRecord>(registry))
             .Build();
+        var recording = new RecordingProducer<string, GenericRecord>(producer, TestRun.Run.Logger!, "BookOverflow");
 
         var app = BookOverflowApp.Build(new[] { "--urls", "http://127.0.0.1:0" }, new BookOverflowOptions
         {
             ClassicBooksUrl = classicBooksUrl,
-            Publisher = new SuggestionPublisher((topic, message) => producer.ProduceAsync(topic, message), BookOverflowEnvironment.Topic),
+            Publisher = new SuggestionPublisher((topic, message) => recording.ProduceAsync(topic, message), BookOverflowEnvironment.Topic),
         });
         await app.StartAsync();
         return new BookOverflowTestServer(app, producer, app.Urls.First().TrimEnd('/') + "/");
