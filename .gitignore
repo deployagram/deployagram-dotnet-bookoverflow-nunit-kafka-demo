@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+
+# Local settings and the licence file (kept out of git)
+.env
+.deployagram
+
+# Test output
+TestResults/
+
+# IntelliJ IDEA project files
+*.iml
