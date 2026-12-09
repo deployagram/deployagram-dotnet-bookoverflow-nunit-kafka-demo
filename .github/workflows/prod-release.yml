@@ -1,0 +1,27 @@
+# Builds and tests the BookOverflow application, then releases it to Prod.
+name: Build, test and release to Prod
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Build and test with dotnet
+        run: |
+          dotnet build
+          dotnet test
+
+      - name: Deploy to Production
+        run: echo "Deploy your app to Production here"

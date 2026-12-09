@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/BookOverflow/BookOverflow.csproj" />
+  <Project Path="tests/BookOverflow.Tests/BookOverflow.Tests.csproj" />
+</Solution>
